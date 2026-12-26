@@ -1,0 +1,17 @@
+{
+  "name": "Been A Minute (BAM)",
+  "short_name": "BAM",
+  "description": "Make the plan. Actually meet.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111522",
+  "theme_color": "#111522",
+  "icons": [
+    {
+      "src": "/bam-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

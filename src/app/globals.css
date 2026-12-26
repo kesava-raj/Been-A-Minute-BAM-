@@ -1,0 +1,418 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+/* Dual-theme foundations combining:
+ * - Navy slate palette (#111522 -> #DCE3EF) + cobalt #0067FF from typography refs
+ * - Tactile Dark & Soft Light Neumorphism (raised surfaces, inset tracks, soft shadows)
+ * - Outfit (display) + Urbanist (body) geometric typography
+ * - Uniform 1.5px Onyx-style line icons
+ */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --page-bg: #111522;
+  --surface-bg: #1E263B;
+  --elevated-bg: #29334D;
+  --subcard-bg: #151B2B;
+  --chip-bg: #141A29;
+  --header-bg: rgba(17, 21, 34, 0.88);
+  --overlay-scrim: rgba(9, 12, 20, 0.88);
+
+  --ink-primary: #DCE3EF;
+  --ink-secondary: #98A9C4;
+  --ink-muted: #5C7091;
+
+  --border-subtle: rgba(220, 227, 239, 0.08);
+  --border-strong: rgba(220, 227, 239, 0.16);
+
+  --active-bg: #0067FF;
+  --active-fg: #F9F9F9;
+
+  /* Tactile Dark Neumorphic Elevation (Level 1 / 2 / Inset) */
+  --neu-raised:
+    8px 8px 20px rgba(5, 8, 17, 0.68),
+    -5px -5px 14px rgba(54, 68, 102, 0.24),
+    inset 0 1px 0 rgba(220, 227, 239, 0.10);
+  --neu-raised-sm:
+    4px 4px 10px rgba(5, 8, 17, 0.62),
+    -3px -3px 8px rgba(58, 74, 110, 0.22),
+    inset 0 1px 0 rgba(220, 227, 239, 0.10);
+  --neu-inset:
+    inset 4px 4px 10px rgba(6, 9, 18, 0.72),
+    inset -3px -3px 8px rgba(54, 69, 102, 0.20);
+
+  --glass-panel-bg: linear-gradient(155deg, rgba(31, 39, 60, 0.94) 0%, rgba(20, 25, 40, 0.96) 100%);
+  --glass-pill-bg: linear-gradient(145deg, rgba(34, 43, 66, 0.92) 0%, rgba(22, 28, 44, 0.94) 100%);
+  --glass-dock-bg: linear-gradient(180deg, rgba(30, 38, 59, 0.90) 0%, rgba(17, 21, 34, 0.95) 100%);
+  --glass-shadow: var(--neu-raised);
+  --card-shadow: var(--neu-raised);
+
+  --accent-cyan-text: #7DD3FC;
+  --accent-pink-text: #FF9EC2;
+
+  --aurora-a: rgba(0, 103, 255, 0.34);
+  --aurora-b: rgba(139, 92, 246, 0.32);
+  --aurora-c: rgba(255, 77, 141, 0.28);
+
+  --evt-coral-violet:
+    radial-gradient(ellipse at top right, rgba(255, 77, 141, 0.22), transparent 56%),
+    radial-gradient(ellipse at bottom left, rgba(139, 92, 246, 0.20), transparent 62%),
+    linear-gradient(155deg, #212A42 0%, #171E30 100%);
+  --evt-violet-lime:
+    radial-gradient(ellipse at top right, rgba(0, 103, 255, 0.24), transparent 56%),
+    radial-gradient(ellipse at bottom left, rgba(56, 189, 248, 0.16), transparent 62%),
+    linear-gradient(155deg, #202A42 0%, #161E31 100%);
+  --evt-amber-coral:
+    radial-gradient(ellipse at top right, rgba(236, 72, 153, 0.20), transparent 56%),
+    radial-gradient(ellipse at bottom left, rgba(0, 103, 255, 0.18), transparent 62%),
+    linear-gradient(155deg, #222940 0%, #171D2F 100%);
+  --evt-cyan-violet:
+    radial-gradient(ellipse at top right, rgba(56, 189, 248, 0.20), transparent 56%),
+    radial-gradient(ellipse at bottom left, rgba(168, 85, 247, 0.18), transparent 62%),
+    linear-gradient(155deg, #1E2840 0%, #161C2E 100%);
+
+  --bam-bubble-bg:
+    radial-gradient(ellipse at top right, rgba(0, 103, 255, 0.20), transparent 58%),
+    radial-gradient(ellipse at bottom left, rgba(139, 92, 246, 0.20), transparent 62%),
+    #1B2336;
+  --msg-other-bg: #1B2336;
+  --siri-glow-opacity-idle: 0.34;
+  --siri-glow-opacity-active: 0.94;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --page-bg: #EDF1F7;
+  --surface-bg: #F3F6FB;
+  --elevated-bg: #E3E9F3;
+  --subcard-bg: #E8EDF5;
+  --chip-bg: #E7ECF4;
+  --header-bg: rgba(237, 241, 247, 0.88);
+  --overlay-scrim: rgba(227, 233, 243, 0.78);
+
+  --ink-primary: #111522;
+  --ink-secondary: #536684;
+  --ink-muted: #6E7174;
+
+  --border-subtle: rgba(255, 255, 255, 0.72);
+  --border-strong: rgba(163, 177, 198, 0.35);
+
+  --active-bg: #0067FF;
+  --active-fg: #F9F9F9;
+
+  /* Soft Light Neumorphic Elevation (matches reference DAY 08 & Styleguide) */
+  --neu-raised:
+    9px 9px 20px rgba(163, 177, 198, 0.38),
+    -8px -8px 18px rgba(255, 255, 255, 0.94),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --neu-raised-sm:
+    5px 5px 12px rgba(163, 177, 198, 0.36),
+    -4px -4px 10px rgba(255, 255, 255, 0.95);
+  --neu-inset:
+    inset 4px 4px 9px rgba(163, 177, 198, 0.36),
+    inset -4px -4px 9px rgba(255, 255, 255, 0.92);
+
+  --glass-panel-bg: linear-gradient(145deg, #F6F8FC 0%, #EBEEF5 100%);
+  --glass-pill-bg: linear-gradient(145deg, #F8FAFD 0%, #E7ECF5 100%);
+  --glass-dock-bg: linear-gradient(145deg, #F4F7FC 0%, #E5EBF4 100%);
+  --glass-shadow: var(--neu-raised);
+  --card-shadow: var(--neu-raised);
+
+  --accent-cyan-text: #0067FF;
+  --accent-pink-text: #BE185D;
+
+  --aurora-a: rgba(0, 103, 255, 0.14);
+  --aurora-b: rgba(139, 92, 246, 0.12);
+  --aurora-c: rgba(255, 77, 141, 0.10);
+
+  --evt-coral-violet:
+    radial-gradient(ellipse at top right, rgba(255, 77, 141, 0.14), transparent 58%),
+    radial-gradient(ellipse at bottom left, rgba(139, 92, 246, 0.12), transparent 62%),
+    linear-gradient(155deg, #F8FAFD 0%, #ECF0F7 100%);
+  --evt-violet-lime:
+    radial-gradient(ellipse at top right, rgba(0, 103, 255, 0.15), transparent 58%),
+    radial-gradient(ellipse at bottom left, rgba(56, 189, 248, 0.14), transparent 62%),
+    linear-gradient(155deg, #F8FAFD 0%, #EAF0F9 100%);
+  --evt-amber-coral:
+    radial-gradient(ellipse at top right, rgba(236, 72, 153, 0.14), transparent 56%),
+    radial-gradient(ellipse at bottom left, rgba(0, 103, 255, 0.12), transparent 62%),
+    linear-gradient(155deg, #F8FAFD 0%, #EFEFF7 100%);
+  --evt-cyan-violet:
+    radial-gradient(ellipse at top right, rgba(56, 189, 248, 0.15), transparent 58%),
+    radial-gradient(ellipse at bottom left, rgba(168, 85, 247, 0.12), transparent 62%),
+    linear-gradient(155deg, #F8FAFD 0%, #EBF0F8 100%);
+
+  --bam-bubble-bg:
+    radial-gradient(ellipse at top right, rgba(0, 103, 255, 0.10), transparent 58%),
+    radial-gradient(ellipse at bottom left, rgba(139, 92, 246, 0.10), transparent 62%),
+    #F5F8FD;
+  --msg-other-bg: #F4F7FC;
+  --siri-glow-opacity-idle: 0.22;
+  --siri-glow-opacity-active: 0.56;
+}
+
+@theme inline {
+  --color-midnight: #111522;
+  --color-navy: #1E263B;
+  --color-slate-deep: #303D59;
+  --color-slate-mid: #536684;
+  --color-slate-soft: #98A9C4;
+  --color-ice: #DCE3EF;
+  --color-cobalt: #0067FF;
+
+  --color-page: var(--page-bg);
+  --color-surface: var(--surface-bg);
+  --color-elevated: var(--elevated-bg);
+  --color-ink: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-active-bg: var(--active-bg);
+  --color-active-fg: var(--active-fg);
+  --color-cyan-ink: var(--accent-cyan-text);
+  --color-pink-ink: var(--accent-pink-text);
+
+  --color-aurora-violet: #8B5CF6;
+  --color-aurora-pink: #EC4899;
+  --color-aurora-coral: #FF4D8D;
+  --color-aurora-cyan: #38BDF8;
+  --color-aurora-blue: #0067FF;
+
+  /* Outfit (display) & Urbanist (body) from attached typography styleguides */
+  --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+  background-color: var(--page-bg);
+  color: var(--ink-primary);
+  font-family: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  transition: background-color 240ms ease, color 240ms ease;
+}
+
+/* Outfit geometric heading polish */
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+/* Uniform Onyx-style 1.5px stroke iconography rule across the entire app */
+svg.lucide {
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Tactile Neumorphic surfaces (raised cards, pills, dock, inset fields) */
+.glass-panel {
+  background: var(--glass-panel-bg);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--neu-raised);
+  transition: box-shadow 200ms ease, border-color 200ms ease, transform 200ms ease;
+}
+
+.glass-pill {
+  background: var(--glass-pill-bg);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--neu-raised-sm);
+  transition: box-shadow 180ms ease, border-color 180ms ease, transform 160ms ease;
+}
+
+.glass-pill:active {
+  box-shadow: var(--neu-inset);
+}
+
+.glass-dock {
+  background: var(--glass-dock-bg);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--neu-raised);
+}
+
+.glass-subcard {
+  background: var(--subcard-bg);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--neu-inset);
+}
+
+.glass-input {
+  background: var(--chip-bg);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-primary);
+  box-shadow: var(--neu-inset);
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.glass-input:focus {
+  outline: none;
+  border-color: rgba(0, 103, 255, 0.72);
+  box-shadow: var(--neu-inset), 0 0 0 3px rgba(0, 103, 255, 0.18);
+  background: var(--surface-bg);
+}
+
+.glass-input::placeholder {
+  color: var(--ink-muted);
+}
+
+/* Event card themes with tactile shadows */
+.evt-coral-violet {
+  background: var(--evt-coral-violet);
+  box-shadow: var(--neu-raised);
+}
+.evt-violet-lime {
+  background: var(--evt-violet-lime);
+  box-shadow: var(--neu-raised);
+}
+.evt-amber-coral {
+  background: var(--evt-amber-coral);
+  box-shadow: var(--neu-raised);
+}
+.evt-cyan-violet {
+  background: var(--evt-cyan-violet);
+  box-shadow: var(--neu-raised);
+}
+
+.bam-bubble {
+  background: var(--bam-bubble-bg);
+  border: 1px solid rgba(0, 103, 255, 0.30);
+  box-shadow: var(--neu-raised-sm);
+}
+
+.msg-other-bubble {
+  background: var(--msg-other-bg);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-primary);
+  box-shadow: var(--neu-raised-sm);
+}
+
+/* Aurora & Siri orb animations */
+@keyframes auroraDrift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(18px, -22px, 0) scale(1.08) rotate(12deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+.animate-aurora-slow {
+  animation: auroraDrift 14s ease-in-out infinite;
+}
+
+.animate-aurora-rev {
+  animation: auroraDrift 18s ease-in-out infinite reverse;
+}
+
+@keyframes orbSpin {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.05);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes orbSpinFast {
+  0% {
+    transform: rotate(0deg) scale(1.02);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.1);
+  }
+  100% {
+    transform: rotate(360deg) scale(1.02);
+  }
+}
+
+@keyframes orbPulseRing {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.65;
+  }
+  70% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
+.animate-orb-spin {
+  animation: orbSpin 9s linear infinite;
+}
+
+.animate-orb-spin-fast {
+  animation: orbSpinFast 2.6s linear infinite;
+}
+
+.animate-orb-pulse {
+  animation: orbPulseRing 2s ease-out infinite;
+}
+
+/* Scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(152, 169, 196, 0.35) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(152, 169, 196, 0.35);
+  border-radius: 9999px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* MapLibre popup theme-aware */
+.maplibregl-popup-content {
+  background: var(--surface-bg) !important;
+  color: var(--ink-primary) !important;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px !important;
+  padding: 8px 12px !important;
+  font-family: var(--font-urbanist), sans-serif;
+  box-shadow: var(--neu-raised-sm) !important;
+}
+
+.maplibregl-popup-tip {
+  border-top-color: var(--surface-bg) !important;
+}
+
+.maplibregl-ctrl-attrib {
+  background: var(--header-bg) !important;
+  color: var(--ink-secondary) !important;
+  font-size: 10px !important;
+  border-radius: 8px !important;
+}
+
+.maplibregl-ctrl-attrib a {
+  color: var(--ink-primary) !important;
+}

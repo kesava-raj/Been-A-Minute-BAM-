@@ -1,0 +1,127 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum GroupRole {
+  ADMIN
+  MEMBER
+}
+
+enum EventVisibility {
+  PRIVATE
+  PUBLIC
+}
+
+model User {
+  id               String   @id @default(cuid())
+  email            String   @unique
+  passwordHash     String
+  name             String
+  avatarTheme      String   @default("coral-violet")
+  lastHangoutLabel String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  createdEvents  Event[]         @relation("EventCreator")
+  memberships    GroupMember[]
+  createdInvites Invite[]        @relation("InviteCreator")
+  messages       Message[]
+  locationShares LocationShare[]
+}
+
+model Event {
+  id           String          @id @default(cuid())
+  title        String
+  description  String          @default("")
+  startsAt     DateTime
+  endsAt       DateTime
+  locationName String
+  locationLat  Float           @default(12.9716)
+  locationLng  Float           @default(77.5946)
+  gradient     String          @default("coral-violet")
+  category     String          @default("Hangout")
+  visibility   EventVisibility @default(PRIVATE)
+  creatorId    String
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  creator        User            @relation("EventCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  members        GroupMember[]
+  invites        Invite[]
+  messages       Message[]
+  locationShares LocationShare[]
+
+  @@index([startsAt])
+  @@index([visibility])
+}
+
+model GroupMember {
+  id         String    @id @default(cuid())
+  eventId    String
+  userId     String
+  role       GroupRole @default(MEMBER)
+  joinedAt   DateTime  @default(now())
+  attended   Boolean   @default(false)
+  attendedAt DateTime?
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@index([userId])
+}
+
+model Invite {
+  id          String   @id @default(cuid())
+  token       String   @unique
+  eventId     String
+  createdById String
+  expiresAt   DateTime
+  maxUses     Int?
+  usesCount   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  event     Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  createdBy User  @relation("InviteCreator", fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([eventId])
+  @@index([expiresAt])
+}
+
+model Message {
+  id         String   @id @default(cuid())
+  eventId    String
+  senderId   String?
+  isBamBot   Boolean  @default(false)
+  content    String
+  actionType String?
+  createdAt  DateTime @default(now())
+
+  event  Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  sender User? @relation(fields: [senderId], references: [id], onDelete: SetNull)
+
+  @@index([eventId, createdAt])
+}
+
+// Privacy rule: opt-in per event, off by default, latest position only (no history).
+model LocationShare {
+  id         String   @id @default(cuid())
+  eventId    String
+  userId     String
+  isSharing  Boolean  @default(false)
+  lat        Float?
+  lng        Float?
+  lastSeenAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@index([eventId, isSharing])
+}

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <linearGradient id="bamSqPub" x1="12" y1="8" x2="88" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="48%" stop-color="#0067FF" />
+      <stop offset="100%" stop-color="#1E263B" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="92" height="92" rx="26" fill="url(#bamSqPub)" />
+  <path
+    d="M50 20C33.431 20 20 33.431 20 50C20 58.13 23.235 65.505 28.488 70.908L24.5 84.5L39.32 78.027C42.68 79.298 46.265 80 50 80C66.569 80 80 66.569 80 50C80 33.431 66.569 20 50 20Z"
+    fill="#DCE3EF"
+  />
+  <path
+    d="M49 35V50.5L60.5 58"
+    stroke="#111522"
+    stroke-width="7.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="77" cy="24" r="14" fill="#111522" />
+  <circle cx="77" cy="24" r="9" fill="#38BDF8" />
+</svg>
