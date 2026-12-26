@@ -2,6 +2,15 @@ import { NextResponse } from "next/server";
 import { attachSessionCookie } from "@/lib/auth";
 import { DEMO_EMAIL, getUserByEmail } from "@/lib/store";
 
+function sanitizeErrorMessage(err: unknown): string {
+  const raw = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+  // Never leak database credentials or connection URIs in responses
+  return raw
+    .replace(/postgres(?:ql)?:\/\/\S+/gi, "[redacted-db-url]")
+    .replace(/password[=:]\s*\S+/gi, "password=[redacted]")
+    .slice(0, 220);
+}
+
 export async function POST() {
   try {
     const user = await getUserByEmail(DEMO_EMAIL);
@@ -23,12 +32,15 @@ export async function POST() {
     return attachSessionCookie(res, user.id);
   } catch (err) {
     console.error("[POST /api/auth/demo] failed:", err);
-    const msg = err instanceof Error ? err.message : "Database error";
+    const code =
+      typeof err === "object" && err !== null && "code" in err
+        ? String((err as { code?: unknown }).code ?? "")
+        : "";
     return NextResponse.json(
       {
-        error: msg.includes("DATABASE_URL")
-          ? "DATABASE_URL is not configured in Vercel Environment Variables."
-          : "Could not start demo session (database connection error).",
+        error: "Could not start demo session (database connection error).",
+        code: code || undefined,
+        detail: sanitizeErrorMessage(err),
       },
       { status: 500 },
     );

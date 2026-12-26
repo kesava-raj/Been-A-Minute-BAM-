@@ -6,13 +6,13 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function getConnectionString(): string {
-  const raw = (process.env.DATABASE_URL_POOLED || process.env.DATABASE_URL || "").trim();
-  // Strip accidental surrounding quotes from pasted env values
-  const cleaned = raw.replace(/^['"]|['"]$/g, "").trim();
-  if (!cleaned) {
+  let raw = (process.env.DATABASE_URL_POOLED || process.env.DATABASE_URL || "").trim();
+  // Strip accidental `psql ` prefix or surrounding quotes when copied from Neon
+  raw = raw.replace(/^psql\s+/i, "").replace(/^['"]|['"]$/g, "").trim();
+  if (!raw) {
     throw new Error("DATABASE_URL environment variable is not set on this deployment.");
   }
-  return cleaned;
+  return raw;
 }
 
 function getPrismaClient(): PrismaClient {
