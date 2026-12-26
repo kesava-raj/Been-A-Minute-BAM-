@@ -64,8 +64,9 @@ export function AuthScreen({ redirectTo }: AuthScreenProps) {
     setDemoLoading(true);
     try {
       const res = await fetch("/api/auth/demo", { method: "POST" });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
-        setError("Could not start demo session.");
+        setError(data.error ?? "Could not start demo session.");
         return;
       }
       if (redirectTo) {
