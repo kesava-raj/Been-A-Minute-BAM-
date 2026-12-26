@@ -35,6 +35,7 @@ interface PulseHomeProps {
   initialEvents: EventSummaryDTO[];
   initialPublicEvents: PublicEventPreviewDTO[];
   initialFriends: PublicUser[];
+  autoInitDemoCookie?: boolean;
 }
 
 export function PulseHome({
@@ -42,6 +43,7 @@ export function PulseHome({
   initialEvents,
   initialPublicEvents,
   initialFriends,
+  autoInitDemoCookie = false,
 }: PulseHomeProps) {
   const router = useRouter();
   const [events, setEvents] = useState<EventSummaryDTO[]>(initialEvents);
@@ -57,6 +59,12 @@ export function PulseHome({
     const timer = setInterval(() => setNowMs(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
+
+  // Silently set the signed demo session cookie on first visit so actions work immediately
+  useEffect(() => {
+    if (!autoInitDemoCookie) return;
+    void fetch("/api/auth/demo", { method: "POST" });
+  }, [autoInitDemoCookie]);
 
   const activeEvents = events.filter((e) => new Date(e.endsAt).getTime() > nowMs);
   const archivedEvents = events.filter((e) => new Date(e.endsAt).getTime() <= nowMs);
